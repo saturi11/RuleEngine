@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="RuleEngine.API/RuleEngine.API.csproj" Id="656f3cbf-6a92-4c2f-9944-d4038dfffd69" />
+  <Project Path="RuleEngine.Application/RuleEngine.Application.csproj" />
+  <Project Path="RuleEngine.Domain/RuleEngine.Domain.csproj" />
+  <Project Path="RuleEngine.Infrastructure/RuleEngine.Infrastructure.csproj" />
+</Solution>
