@@ -1,181 +1,166 @@
 # 🚀 Rule Engine - High Performance Execution Engine (.NET 8)
 
-Motor de regras dinâmico com foco em **alta performance, concorrência e escalabilidade**, construído com **.NET 8 + Clean Architecture**.
+Dynamic rule engine focused on **high performance, concurrency, and scalability**, built with **.NET 8 + Clean Architecture**.
 
 ---
 
-## 🎯 Objetivo
+## 🎯 Purpose
 
-Criar um sistema capaz de:
+Build a system capable of:
 
-* Definir regras dinamicamente (via JSON)
-* Executar regras com baixa latência
-* Escalar para alto volume de requisições
-* Garantir segurança em ambientes concorrentes
-
----
-
-## 🧠 Conceito Central
-
-Ao invés de interpretar regras a cada execução (modelo tradicional), este projeto:
-
-👉 **compila regras em delegates usando Expression Trees**
-
-Isso transforma regras em código executável otimizado.
+* Defining rules dynamically (via JSON)
+* Executing rules with low latency
+* Scaling to handle high request volumes
+* Ensuring safety in concurrent environments
 
 ---
 
-## ⚡ Arquitetura
+## 🧠 Core Concept
 
-```plaintext
-RuleEngine
-│
-├── Domain          → Modelos e regras puras
-├── Application     → Parsing, avaliação e cache
-├── Infrastructure  → Persistência (extensível)
-└── API             → Exposição HTTP
-```
+Instead of interpreting rules at runtime (traditional approach), this project:
+
+👉 **compiles rules into delegates using Expression Trees**
+
+This transforms rules into optimized executable code.
 
 ---
 
-## 🔬 Design Interno
+## ⚡ Architecture
 
-### 📌 Representação de regras
+    RuleEngine
+    │
+    ├── Domain          → Core models and business rules
+    ├── Application     → Parsing, evaluation, and caching
+    ├── Infrastructure  → Persistence (extensible)
+    └── API             → HTTP exposure layer
 
-* Estrutura em árvore (Composite Pattern)
-* Separação entre:
+---
 
+## 🔬 Internal Design
+
+### 📌 Rule Representation
+
+* Tree-based structure (Composite Pattern)
+* Separation between:
   * LeafCondition
   * CompositeCondition
 
 ---
 
-### ⚙️ Pipeline de execução
+### ⚙️ Execution Pipeline
 
-```plaintext
-Request → Channel → Workers paralelos → RuleEvaluator → Resultado
-```
+    Request → Channel → Parallel Workers → RuleEvaluator → Result
 
-* Uso de `Channel<T>` para controle de fluxo
-* Paralelismo com `Parallel.ForEachAsync`
-* Backpressure configurável
+* Uses `Channel<T>` for flow control
+* Parallelism with `Parallel.ForEachAsync`
+* Configurable backpressure
 
 ---
 
-### 🧠 Compilação de regras
+### 🧠 Rule Compilation
 
-Cada regra é convertida para:
+Each rule is converted into:
 
-```csharp
-Func<EvaluationContext, bool>
-```
+`Func<EvaluationContext, bool>`
 
-Benefícios:
+Benefits:
 
-* Zero parsing em runtime
-* Execução extremamente rápida
-* Redução de uso de CPU
+* Zero runtime parsing
+* Extremely fast execution
+* Reduced CPU usage
 
 ---
 
-## 📊 Benchmark (Comparativo)
+## 📊 Benchmark (Comparison)
 
-| Estratégia               | Tempo médio | Throughput |
-| ------------------------ | ----------- | ---------- |
-| Interpretação (baseline) | ~120 ms     | Baixo      |
-| Regras compiladas        | ~15 ms      | Alto       |
+| Strategy                  | Avg Time | Throughput |
+|--------------------------|----------|------------|
+| Interpretation (baseline)| ~120 ms  | Low        |
+| Compiled rules           | ~15 ms   | High       |
 
-📈 Ganho estimado: **~8x mais rápido**
-
----
-
-## 🔒 Concorrência
-
-* `ConcurrentDictionary` para cache
-* `SemaphoreSlim` para evitar race condition
-* Execução paralela segura
-* Sem locks globais
+📈 Estimated gain: **~8x faster**
 
 ---
 
-## 📦 Exemplo de Regra
+## 🔒 Concurrency
 
-```json
-{
-  "condition": {
-    "operator": "AND",
-    "rules": [
-      { "field": "order.amount", "operator": ">", "value": 1000 },
-      { "field": "customer.type", "operator": "==", "value": "VIP" }
-    ]
-  },
-  "action": {
-    "type": "apply_discount",
-    "value": true
-  }
-}
-```
+* `ConcurrentDictionary` for caching
+* `SemaphoreSlim` to prevent race conditions
+* Safe parallel execution
+* No global locks
 
 ---
 
-## 🚀 Como rodar
+## 📦 Rule Example
 
-```bash
-git clone https://github.com/seu-usuario/rule-engine.git
-cd rule-engine
-dotnet run --project RuleEngine.API
-```
-
-Swagger disponível em:
-
-```
-https://localhost:xxxx/swagger
-```
-
----
-
-## 🧪 Testes e Validação
-
-Regras podem ser testadas isoladamente:
-
-```csharp
-var context = new EvaluationContext(data);
-var result = evaluator.Evaluate(rule, context);
-```
+    {
+      "condition": {
+        "operator": "AND",
+        "rules": [
+          { "field": "order.amount", "operator": ">", "value": 1000 },
+          { "field": "customer.type", "operator": "==", "value": "VIP" }
+        ]
+      },
+      "action": {
+        "type": "apply_discount",
+        "value": true
+      }
+    }
 
 ---
 
-## 📈 Possíveis aplicações
+## 🚀 How to Run
 
-* Motores antifraude
-* Sistemas de crédito
-* Pricing dinâmico
-* Automação de decisões
-* SaaS configuráveis
+    git clone https://github.com/your-username/rule-engine.git
+    cd rule-engine
+    dotnet run --project RuleEngine.API
+
+Swagger available at:
+
+    https://localhost:xxxx/swagger
 
 ---
 
-## 🧠 Decisões de Engenharia
+## 🧪 Testing and Validation
 
-| Decisão                  | Motivo                      |
-| ------------------------ | --------------------------- |
-| Expression Trees         | Performance                 |
-| Channel<T>               | Controle de concorrência    |
-| Clean Architecture       | Escalabilidade e manutenção |
-| Cache com lock por chave | Evitar stampede             |
+Rules can be tested in isolation:
+
+    var context = new EvaluationContext(data);
+    var result = evaluator.Evaluate(rule, context);
+
+---
+
+## 📈 Possible Use Cases
+
+* Fraud detection engines
+* Credit systems
+* Dynamic pricing
+* Decision automation
+* Configurable SaaS platforms
+
+---
+
+## 🧠 Engineering Decisions
+
+| Decision              | Reason                              |
+|---------------------|-----------------------------------|
+| Expression Trees    | Performance                        |
+| Channel<T>          | Concurrency control                |
+| Clean Architecture  | Scalability and maintainability    |
+| Per-key cache lock  | Avoid cache stampede               |
 
 ---
 
 ## 🚧 Roadmap
 
-* [ ] Benchmark automatizado (BenchmarkDotNet)
-* [ ] Métricas (OpenTelemetry)
-* [ ] Persistência com banco
-* [ ] Versionamento de regras
-* [ ] UI para criação de regras
+* [ ] Automated benchmarking (BenchmarkDotNet)
+* [ ] Metrics (OpenTelemetry)
+* [ ] Database persistence
+* [ ] Rule versioning
+* [ ] UI for rule creation
 
 ---
 
-## 👨‍💻 Autor
+## 👨‍💻 Author
 
 Gabriel Saturi
